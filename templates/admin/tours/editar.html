@@ -1,0 +1,161 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Editar Tour – {{ tour.nombre_es }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-0">Editar Tour</h3>
+    <p class="text-muted small mb-0">
+      <a href="{{ url_for('admin.tours_lista') }}" class="text-muted text-decoration-none">
+        <i class="bi bi-arrow-left me-1"></i>Volver a tours
+      </a>
+    </p>
+  </div>
+</div>
+
+<form method="POST" enctype="multipart/form-data" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <h5 class="fw-bold mb-4"><i class="bi bi-translate me-2 text-success"></i>Información del Tour</h5>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">{{ form.nombre_es.label.text }} <span class="text-danger">*</span></label>
+            {{ form.nombre_es(class="form-control rounded-3" + (" is-invalid" if form.nombre_es.errors else "")) }}
+            {% for e in form.nombre_es.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">{{ form.nombre_en.label.text }} <span class="text-danger">*</span></label>
+            {{ form.nombre_en(class="form-control rounded-3") }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">{{ form.descripcion_corta_es.label.text }}</label>
+            {{ form.descripcion_corta_es(class="form-control rounded-3") }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">{{ form.descripcion_corta_en.label.text }}</label>
+            {{ form.descripcion_corta_en(class="form-control rounded-3") }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">{{ form.descripcion_es.label.text }} <span class="text-danger">*</span></label>
+            {{ form.descripcion_es(class="form-control rounded-3") }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">{{ form.descripcion_en.label.text }} <span class="text-danger">*</span></label>
+            {{ form.descripcion_en(class="form-control rounded-3") }}
+          </div>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <h5 class="fw-bold mb-4"><i class="bi bi-cash-coin me-2 text-success"></i>Precios y Capacidad</h5>
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label fw-semibold">{{ form.precio_colones.label.text }} <span class="text-danger">*</span></label>
+            {{ form.precio_colones(class="form-control rounded-3") }}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold">{{ form.precio_dolares.label.text }} <span class="text-danger">*</span></label>
+            {{ form.precio_dolares(class="form-control rounded-3") }}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold">{{ form.capacidad_maxima.label.text }} <span class="text-danger">*</span></label>
+            {{ form.capacidad_maxima(class="form-control rounded-3") }}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold">{{ form.duracion.label.text }}</label>
+            {{ form.duracion(class="form-control rounded-3") }}
+          </div>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <h5 class="fw-bold mb-4"><i class="bi bi-list-check me-2 text-success"></i>Detalles del Tour</h5>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">{{ form.horarios_disponibles.label.text }}</label>
+            {{ form.horarios_disponibles(class="form-control rounded-3") }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">{{ form.video_url.label.text }}</label>
+            {{ form.video_url(class="form-control rounded-3") }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">{{ form.incluye.label.text }}</label>
+            {{ form.incluye(class="form-control rounded-3") }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">{{ form.no_incluye.label.text }}</label>
+            {{ form.no_incluye(class="form-control rounded-3") }}
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">{{ form.recomendaciones.label.text }}</label>
+            {{ form.recomendaciones(class="form-control rounded-3") }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-images me-2 text-success"></i>Imagen Principal</h5>
+        {% if tour.imagen_principal %}
+          <img src="{{ url_for('static', filename=tour.imagen_principal) }}"
+               alt="{{ tour.nombre_es }}" class="img-fluid rounded-3 mb-3 w-100" style="height:140px;object-fit:cover;">
+        {% endif %}
+        <label class="form-label fw-semibold">Cambiar imagen principal</label>
+        {{ form.imagen_principal(class="form-control rounded-3") }}
+        <div class="form-text">Deja vacío para mantener la actual.</div>
+      </div>
+
+      <!-- Galería actual -->
+      {% set galeria = tour.get_galeria() %}
+      {% if galeria %}
+      <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-grid me-2 text-success"></i>Galería Actual</h5>
+        <div class="row g-2">
+          {% for img in galeria %}
+          <div class="col-4 position-relative">
+            <img src="{{ url_for('static', filename=img) }}" class="img-fluid rounded-2 w-100" style="height:70px;object-fit:cover;">
+            <form method="POST" action="{{ url_for('admin.tour_eliminar_imagen', tour_id=tour.id, idx=loop.index0) }}"
+                  class="position-absolute top-0 end-0 m-1">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-danger btn-sm p-0 rounded-circle"
+                      style="width:20px;height:20px;line-height:1;font-size:.6rem;" title="Eliminar">
+                <i class="bi bi-x"></i>
+              </button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-plus-circle me-2 text-success"></i>Agregar Imágenes</h5>
+        {{ form.galeria(class="form-control rounded-3", multiple=True) }}
+      </div>
+
+      <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-gear me-2 text-success"></i>Configuración</h5>
+        <div class="form-check form-switch mb-3">
+          {{ form.estado(class="form-check-input", role="switch") }}
+          <label class="form-check-label fw-semibold">{{ form.estado.label.text }}</label>
+        </div>
+        <div class="form-check form-switch">
+          {{ form.destacado(class="form-check-input", role="switch") }}
+          <label class="form-check-label fw-semibold">{{ form.destacado.label.text }}</label>
+        </div>
+      </div>
+
+      <div class="d-grid gap-2">
+        <button type="submit" class="btn btn-success btn-lg rounded-3 fw-semibold">
+          <i class="bi bi-check-circle me-2"></i>Guardar Cambios
+        </button>
+        <a href="{{ url_for('admin.tours_lista') }}" class="btn btn-outline-secondary rounded-3">Cancelar</a>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}

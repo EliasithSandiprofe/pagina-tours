@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Error del servidor – Eco Natura{% endblock %}
+{% block content %}
+<section class="py-6 min-vh-100 d-flex align-items-center text-center">
+  <div class="container">
+    <div class="display-1 fw-bold text-danger opacity-25">500</div>
+    <h2 class="fw-bold mt-2">Error interno del servidor</h2>
+    <p class="text-muted mb-4">Algo salió mal. Nuestro equipo ya fue notificado.</p>
+    <a href="{{ url_for('public.index') }}" class="btn btn-success rounded-pill px-5">
+      <i class="bi bi-house me-2"></i>Volver al Inicio
+    </a>
+  </div>
+</section>
+{% endblock %}

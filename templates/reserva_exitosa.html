@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}¡Reserva Exitosa! – Eco Natura Tours{% endblock %}
+
+{% block content %}
+<section class="py-6 min-vh-100 d-flex align-items-center">
+  <div class="container text-center">
+    <div class="mx-auto" style="max-width:600px;">
+      <div class="success-icon mb-4">
+        <i class="bi bi-check-circle-fill text-success" style="font-size:5rem;"></i>
+      </div>
+      <h1 class="fw-bold mb-3" style="font-family:'Playfair Display',serif;">¡Reserva Recibida!</h1>
+      <p class="lead text-muted mb-4">
+        Tu solicitud de reserva <strong>#{{ reserva.id }}</strong> para el tour
+        <strong class="text-success">{{ reserva.tour.nombre_es }}</strong> fue recibida exitosamente.
+      </p>
+
+      <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 text-start">
+        <h5 class="fw-bold mb-3">Detalles de tu Reserva</h5>
+        <div class="row g-2 small">
+          <div class="col-6">
+            <span class="text-muted">Nombre:</span><br>
+            <strong>{{ reserva.nombre_cliente }}</strong>
+          </div>
+          <div class="col-6">
+            <span class="text-muted">Correo:</span><br>
+            <strong>{{ reserva.correo }}</strong>
+          </div>
+          <div class="col-6">
+            <span class="text-muted">Fecha del Tour:</span><br>
+            <strong>{{ reserva.fecha_tour.strftime('%d/%m/%Y') }}</strong>
+          </div>
+          <div class="col-6">
+            <span class="text-muted">Horario:</span><br>
+            <strong>{{ reserva.horario_tour }}</strong>
+          </div>
+          <div class="col-6">
+            <span class="text-muted">Personas:</span><br>
+            <strong>{{ reserva.cantidad_personas }}</strong>
+          </div>
+          <div class="col-6">
+            <span class="text-muted">Estado:</span><br>
+            <span class="badge bg-warning text-dark">Pendiente de confirmación</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert alert-info rounded-4 text-start small">
+        <i class="bi bi-envelope-fill me-2"></i>
+        Hemos enviado un correo de confirmación a <strong>{{ reserva.correo }}</strong>.
+        Nuestro equipo revisará tu solicitud y te enviará la confirmación a la brevedad.
+      </div>
+
+      <div class="d-flex gap-3 justify-content-center flex-wrap mt-4">
+        <a href="{{ url_for('public.tours') }}" class="btn btn-outline-success rounded-pill px-4">
+          <i class="bi bi-compass me-1"></i>Ver más Tours
+        </a>
+        <a href="{{ url_for('public.index') }}" class="btn btn-success rounded-pill px-4">
+          <i class="bi bi-house me-1"></i>Volver al Inicio
+        </a>
+        <a href="https://wa.me/{{ whatsapp_wa }}?text=Hola%2C%20realic%C3%A9%20la%20reserva%20%23{{ reserva.id }}%20y%20deseo%20confirmar%20los%20detalles."
+           class="btn btn-outline-success rounded-pill px-4" target="_blank">
+          <i class="bi bi-whatsapp me-1"></i>Confirmar por WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

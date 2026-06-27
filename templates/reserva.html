@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Reservar – {{ tour.nombre_es }} | Eco Natura Tours{% endblock %}
+
+{% block content %}
+<div class="page-header-simple py-5 text-white text-center">
+  <div class="container">
+    <h1 class="display-5 fw-bold" style="font-family:'Playfair Display',serif;">Reservar Tour</h1>
+    <p class="lead mb-0">{{ tour.nombre_es }}</p>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-5 justify-content-center">
+      <!-- Formulario -->
+      <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+          <h4 class="fw-bold mb-1">Datos de tu Reserva</h4>
+          <p class="text-muted small mb-4">Completa el formulario y recibirás un correo de confirmación.</p>
+
+          <form method="POST" novalidate>
+            {{ form.hidden_tag() }}
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">{{ form.nombre_cliente.label.text }} <span class="text-danger">*</span></label>
+                {{ form.nombre_cliente(class="form-control rounded-3" + (" is-invalid" if form.nombre_cliente.errors else "")) }}
+                {% for e in form.nombre_cliente.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">{{ form.telefono.label.text }}</label>
+                {{ form.telefono(class="form-control rounded-3" + (" is-invalid" if form.telefono.errors else "")) }}
+                {% for e in form.telefono.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">{{ form.correo.label.text }} <span class="text-danger">*</span></label>
+                {{ form.correo(class="form-control rounded-3" + (" is-invalid" if form.correo.errors else "")) }}
+                {% for e in form.correo.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">{{ form.pais.label.text }}</label>
+                {{ form.pais(class="form-control rounded-3" + (" is-invalid" if form.pais.errors else "")) }}
+                {% for e in form.pais.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">{{ form.fecha_tour.label.text }} <span class="text-danger">*</span></label>
+                {{ form.fecha_tour(class="form-control rounded-3" + (" is-invalid" if form.fecha_tour.errors else ""), type="date") }}
+                {% for e in form.fecha_tour.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">{{ form.horario_tour.label.text }} <span class="text-danger">*</span></label>
+                {{ form.horario_tour(class="form-select rounded-3" + (" is-invalid" if form.horario_tour.errors else "")) }}
+                {% for e in form.horario_tour.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">{{ form.cantidad_personas.label.text }} <span class="text-danger">*</span></label>
+                {{ form.cantidad_personas(class="form-control rounded-3" + (" is-invalid" if form.cantidad_personas.errors else ""), type="number", min=1, max=tour.capacidad_maxima) }}
+                <div class="form-text">Máximo {{ tour.capacidad_maxima }} personas por reserva.</div>
+                {% for e in form.cantidad_personas.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-semibold">{{ form.comentarios.label.text }}</label>
+                {{ form.comentarios(class="form-control rounded-3" + (" is-invalid" if form.comentarios.errors else "")) }}
+                {% for e in form.comentarios.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+              </div>
+            </div>
+
+            <div class="mt-4 p-3 bg-success bg-opacity-10 rounded-3 small text-muted">
+              <i class="bi bi-info-circle me-1 text-success"></i>
+              Tu reserva quedará en estado <strong>Pendiente</strong> hasta recibir confirmación de nuestro equipo.
+              Recibirás un correo con los detalles.
+            </div>
+
+            <button type="submit" class="btn btn-success btn-lg w-100 mt-4 rounded-3 fw-semibold">
+              <i class="bi bi-send me-2"></i>Enviar Reserva
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Resumen del tour -->
+      <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 sticky-top" style="top:80px;">
+          <h5 class="fw-bold mb-3">Resumen del Tour</h5>
+          {% if tour.imagen_principal %}
+            <img src="{{ url_for('static', filename=tour.imagen_principal) }}"
+                 alt="{{ tour.nombre_es }}" class="img-fluid rounded-3 mb-3 w-100" style="height:160px;object-fit:cover;">
+          {% endif %}
+          <h6 class="fw-bold">{{ tour.nombre_es }}</h6>
+          <p class="text-muted small mb-3">{{ tour.descripcion_corta_es or tour.descripcion_es[:100] ~ '...' }}</p>
+          <hr>
+          <div class="d-flex justify-content-between mb-2 small">
+            <span class="text-muted"><i class="bi bi-currency-exchange me-1"></i>Precio</span>
+            <span class="fw-semibold text-success">₡{{ '{:,.0f}'.format(tour.precio_colones) }}</span>
+          </div>
+          <div class="d-flex justify-content-between mb-2 small">
+            <span class="text-muted"><i class="bi bi-dollar me-1"></i>En dólares</span>
+            <span class="fw-semibold">${{ '{:,.2f}'.format(tour.precio_dolares) }}</span>
+          </div>
+          {% if tour.duracion %}
+          <div class="d-flex justify-content-between mb-2 small">
+            <span class="text-muted"><i class="bi bi-clock me-1"></i>Duración</span>
+            <span class="fw-semibold">{{ tour.duracion }}</span>
+          </div>
+          {% endif %}
+          <div class="d-flex justify-content-between small">
+            <span class="text-muted"><i class="bi bi-people me-1"></i>Capacidad</span>
+            <span class="fw-semibold">{{ tour.capacidad_maxima }} personas</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Set min date to today
+  const fechaInput = document.querySelector('input[type="date"]');
+  if (fechaInput) {
+    fechaInput.min = new Date().toISOString().split('T')[0];
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% block title %}{{ tour.nombre_es }} – Eco Natura Tours{% endblock %}
+{% block meta_description %}{{ tour.descripcion_corta_es or tour.descripcion_es[:160] }}{% endblock %}
+{% block og_title %}{{ tour.nombre_es }} – Eco Natura Tours{% endblock %}
+{% block og_description %}{{ tour.descripcion_corta_es or tour.descripcion_es[:200] }}{% endblock %}
+{% if tour.imagen_principal %}
+{% block og_image %}{{ url_for('static', filename=tour.imagen_principal, _external=True) }}{% endblock %}
+{% endif %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<div class="bg-light border-bottom py-2">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-0 small">
+        <li class="breadcrumb-item"><a href="{{ url_for('public.index') }}" class="text-success text-decoration-none">Inicio</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('public.tours') }}" class="text-success text-decoration-none">Tours</a></li>
+        <li class="breadcrumb-item active">{{ tour.nombre_es }}</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-5">
+      <!-- Columna principal -->
+      <div class="col-lg-8">
+        <!-- Imagen principal -->
+        <div class="rounded-4 overflow-hidden mb-4 shadow">
+          {% if tour.imagen_principal %}
+            <img src="{{ url_for('static', filename=tour.imagen_principal) }}"
+                 alt="{{ tour.nombre_es }}" class="img-fluid w-100" style="height:420px;object-fit:cover;">
+          {% else %}
+            <img src="{{ url_for('static', filename='img/tour-placeholder.jpg') }}"
+                 alt="{{ tour.nombre_es }}" class="img-fluid w-100" style="height:420px;object-fit:cover;">
+          {% endif %}
+        </div>
+
+        <!-- Título -->
+        <div class="d-flex flex-wrap align-items-start justify-content-between mb-3 gap-2">
+          <h1 class="fw-bold mb-0" style="font-family:'Playfair Display',serif;">{{ tour.nombre_es }}</h1>
+          {% if tour.destacado %}
+            <span class="badge bg-warning text-dark rounded-pill px-3">⭐ Destacado</span>
+          {% endif %}
+        </div>
+        <p class="text-muted mb-0 small fst-italic">{{ tour.nombre_en }}</p>
+
+        <!-- Datos rápidos -->
+        <div class="d-flex flex-wrap gap-3 my-4">
+          {% if tour.duracion %}
+          <div class="detail-chip">
+            <i class="bi bi-clock-fill text-success me-1"></i>{{ tour.duracion }}
+          </div>
+          {% endif %}
+          <div class="detail-chip">
+            <i class="bi bi-people-fill text-success me-1"></i>Máx. {{ tour.capacidad_maxima }} personas
+          </div>
+          {% if tour.get_horarios() %}
+          <div class="detail-chip">
+            <i class="bi bi-calendar3 text-success me-1"></i>{{ tour.get_horarios()|length }} horarios disponibles
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Descripción -->
+        <h4 class="fw-bold mb-3">Descripción del Tour</h4>
+        <p class="text-muted" style="line-height:1.8;">{{ tour.descripcion_es }}</p>
+
+        <!-- Incluye / No incluye -->
+        {% set incluye = tour.get_incluye() %}
+        {% set no_incluye = tour.get_no_incluye() %}
+        {% if incluye or no_incluye %}
+        <div class="row g-4 mt-3">
+          {% if incluye %}
+          <div class="col-md-6">
+            <div class="p-4 bg-success bg-opacity-10 rounded-4">
+              <h5 class="fw-bold text-success mb-3"><i class="bi bi-check-circle-fill me-2"></i>¿Qué incluye?</h5>
+              <ul class="list-unstyled mb-0">
+                {% for item in incluye %}
+                  <li class="mb-1 d-flex align-items-start gap-2">
+                    <i class="bi bi-check2 text-success mt-1 flex-shrink-0"></i>
+                    <span class="small">{{ item }}</span>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+          {% endif %}
+          {% if no_incluye %}
+          <div class="col-md-6">
+            <div class="p-4 bg-danger bg-opacity-10 rounded-4">
+              <h5 class="fw-bold text-danger mb-3"><i class="bi bi-x-circle-fill me-2"></i>No incluye</h5>
+              <ul class="list-unstyled mb-0">
+                {% for item in no_incluye %}
+                  <li class="mb-1 d-flex align-items-start gap-2">
+                    <i class="bi bi-x text-danger mt-1 flex-shrink-0"></i>
+                    <span class="small">{{ item }}</span>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Recomendaciones -->
+        {% if tour.recomendaciones %}
+        <div class="mt-4 p-4 bg-warning bg-opacity-10 rounded-4 border-start border-warning border-3">
+          <h5 class="fw-bold mb-2"><i class="bi bi-lightbulb-fill text-warning me-2"></i>Recomendaciones</h5>
+          <p class="text-muted mb-0 small" style="white-space:pre-line;">{{ tour.recomendaciones }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Galería -->
+        {% set galeria = tour.get_galeria() %}
+        {% if galeria %}
+        <h4 class="fw-bold mt-5 mb-3">Galería de Fotos</h4>
+        <div class="row g-2">
+          {% for img in galeria %}
+          <div class="col-4 col-md-3">
+            <a href="{{ url_for('static', filename=img) }}" data-bs-toggle="modal" data-bs-target="#imgModal{{ loop.index }}">
+              <img src="{{ url_for('static', filename=img) }}" alt="Galería" class="img-fluid rounded-3 gallery-img w-100" style="height:100px;object-fit:cover;">
+            </a>
+            <!-- Modal -->
+            <div class="modal fade" id="imgModal{{ loop.index }}" tabindex="-1">
+              <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content bg-dark border-0">
+                  <div class="modal-body p-0 text-center">
+                    <img src="{{ url_for('static', filename=img) }}" alt="Foto" class="img-fluid rounded">
+                  </div>
+                  <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-2" data-bs-dismiss="modal"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Video -->
+        {% if tour.embed_video_url() %}
+        <h4 class="fw-bold mt-5 mb-3">Video del Tour</h4>
+        <div class="ratio ratio-16x9 rounded-4 overflow-hidden shadow">
+          <iframe src="{{ tour.embed_video_url() }}" title="{{ tour.nombre_es }}"
+                  allowfullscreen loading="lazy"></iframe>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Sidebar -->
+      <div class="col-lg-4">
+        <div class="sticky-top" style="top:80px;">
+          <!-- Card precio / reserva -->
+          <div class="card border-0 shadow-lg rounded-4 p-4 mb-4">
+            <div class="text-center mb-3">
+              <div class="text-success fw-bold display-6">₡{{ '{:,.0f}'.format(tour.precio_colones) }}</div>
+              <div class="text-muted">${{ '{:,.2f}'.format(tour.precio_dolares) }} USD <span class="small">por persona</span></div>
+            </div>
+            <hr>
+            {% if tour.get_horarios() %}
+            <h6 class="fw-semibold mb-2"><i class="bi bi-clock me-1 text-success"></i>Horarios disponibles</h6>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              {% for h in tour.get_horarios() %}
+                <span class="badge bg-success bg-opacity-15 text-success border border-success border-opacity-25 rounded-pill px-3 py-1">{{ h }}</span>
+              {% endfor %}
+            </div>
+            <hr>
+            {% endif %}
+            <a href="{{ url_for('public.reservar', tour_id=tour.id) }}"
+               class="btn btn-success btn-lg w-100 rounded-3 fw-semibold">
+              <i class="bi bi-calendar-plus me-2"></i>Reservar este Tour
+            </a>
+            <a href="https://wa.me/{{ whatsapp_wa }}?text=Hola%2C%20me%20interesa%20obtener%20informaci%C3%B3n%20sobre%20el%20tour%20{{ tour.nombre_es|urlencode }}."
+               class="btn btn-outline-success w-100 mt-2 rounded-3" target="_blank">
+              <i class="bi bi-whatsapp me-2"></i>Consultar por WhatsApp
+            </a>
+          </div>
+
+          <!-- Info extra -->
+          <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h6 class="fw-bold mb-3">Información del Tour</h6>
+            <ul class="list-unstyled mb-0 small">
+              {% if tour.duracion %}
+              <li class="d-flex justify-content-between py-2 border-bottom">
+                <span class="text-muted"><i class="bi bi-clock me-2"></i>Duración</span>
+                <span class="fw-semibold">{{ tour.duracion }}</span>
+              </li>
+              {% endif %}
+              <li class="d-flex justify-content-between py-2 border-bottom">
+                <span class="text-muted"><i class="bi bi-people me-2"></i>Capacidad</span>
+                <span class="fw-semibold">{{ tour.capacidad_maxima }} personas</span>
+              </li>
+              <li class="d-flex justify-content-between py-2">
+                <span class="text-muted"><i class="bi bi-translate me-2"></i>Idiomas</span>
+                <span class="fw-semibold">🇨🇷 ES / 🇺🇸 EN</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tours relacionados -->
+    {% if tours_relacionados %}
+    <hr class="my-5">
+    <h4 class="fw-bold mb-4">También te puede interesar</h4>
+    <div class="row g-4">
+      {% for t in tours_relacionados %}
+      <div class="col-lg-4 col-md-6">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+          {% if t.imagen_principal %}
+            <img src="{{ url_for('static', filename=t.imagen_principal) }}" class="card-img-top" style="height:160px;object-fit:cover;">
+          {% else %}
+            <img src="{{ url_for('static', filename='img/tour-placeholder.jpg') }}" class="card-img-top" style="height:160px;object-fit:cover;">
+          {% endif %}
+          <div class="card-body p-3">
+            <h6 class="fw-bold mb-1">{{ t.nombre_es }}</h6>
+            <p class="text-muted small mb-2">₡{{ '{:,.0f}'.format(t.precio_colones) }}</p>
+            <a href="{{ url_for('public.tour_detalle', tour_id=t.id) }}" class="btn btn-outline-success btn-sm rounded-pill w-100">Ver Detalles</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

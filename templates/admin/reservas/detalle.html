@@ -1,0 +1,151 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Reserva #{{ reserva.id }} – Eco Natura Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-0">Reserva #{{ reserva.id }}</h3>
+    <p class="text-muted small mb-0">
+      <a href="{{ url_for('admin.reservas_lista') }}" class="text-muted text-decoration-none">
+        <i class="bi bi-arrow-left me-1"></i>Volver a reservas
+      </a>
+    </p>
+  </div>
+  <span class="badge bg-{{ reserva.estado_badge() }} fs-6 rounded-pill px-3">
+    {{ reserva.estado_reserva.capitalize() }}
+  </span>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+      <h5 class="fw-bold mb-4"><i class="bi bi-person me-2 text-success"></i>Datos del Cliente</h5>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="text-muted small">Nombre completo</div>
+          <div class="fw-semibold">{{ reserva.nombre_cliente }}</div>
+        </div>
+        <div class="col-md-6">
+          <div class="text-muted small">Correo electrónico</div>
+          <div class="fw-semibold">
+            <a href="mailto:{{ reserva.correo }}" class="text-decoration-none">{{ reserva.correo }}</a>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="text-muted small">Teléfono</div>
+          <div class="fw-semibold">{{ reserva.telefono or '—' }}</div>
+        </div>
+        <div class="col-md-6">
+          <div class="text-muted small">País</div>
+          <div class="fw-semibold">{{ reserva.pais or '—' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+      <h5 class="fw-bold mb-4"><i class="bi bi-compass me-2 text-success"></i>Detalle del Tour</h5>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="text-muted small">Tour</div>
+          <div class="fw-semibold">
+            <a href="{{ url_for('public.tour_detalle', tour_id=reserva.tour.id) }}"
+               class="text-decoration-none" target="_blank">
+              {{ reserva.tour.nombre_es }}
+            </a>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="text-muted small">Fecha del Tour</div>
+          <div class="fw-semibold">{{ reserva.fecha_tour.strftime('%d de %B de %Y') }}</div>
+        </div>
+        <div class="col-md-6">
+          <div class="text-muted small">Horario</div>
+          <div class="fw-semibold">{{ reserva.horario_tour }}</div>
+        </div>
+        <div class="col-md-6">
+          <div class="text-muted small">Cantidad de personas</div>
+          <div class="fw-semibold">{{ reserva.cantidad_personas }}</div>
+        </div>
+        {% if reserva.comentarios %}
+        <div class="col-12">
+          <div class="text-muted small">Comentarios</div>
+          <div class="fw-semibold">{{ reserva.comentarios }}</div>
+        </div>
+        {% endif %}
+        <div class="col-md-6">
+          <div class="text-muted small">Fecha de reserva</div>
+          <div class="fw-semibold">{{ reserva.fecha_reserva.strftime('%d/%m/%Y %H:%M') }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+      <h5 class="fw-bold mb-3"><i class="bi bi-arrow-repeat me-2 text-success"></i>Cambiar Estado</h5>
+      <form method="POST" action="{{ url_for('admin.reserva_cambiar_estado', reserva_id=reserva.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="d-grid gap-2">
+          {% if reserva.estado_reserva != 'pendiente' %}
+          <button type="submit" name="estado" value="pendiente" class="btn btn-warning rounded-3">
+            <i class="bi bi-hourglass-split me-2"></i>Marcar Pendiente
+          </button>
+          {% endif %}
+          {% if reserva.estado_reserva != 'confirmada' %}
+          <button type="submit" name="estado" value="confirmada" class="btn btn-success rounded-3">
+            <i class="bi bi-check-circle me-2"></i>Confirmar Reserva
+          </button>
+          {% endif %}
+          {% if reserva.estado_reserva != 'cancelada' %}
+          <button type="submit" name="estado" value="cancelada" class="btn btn-danger rounded-3">
+            <i class="bi bi-x-circle me-2"></i>Cancelar Reserva
+          </button>
+          {% endif %}
+        </div>
+      </form>
+      <div class="alert alert-light rounded-3 mt-3 small text-muted mb-0">
+        <i class="bi bi-info-circle me-1"></i>
+        Al cambiar el estado, se enviará un correo automático al cliente.
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+      <h5 class="fw-bold mb-3"><i class="bi bi-chat me-2 text-success"></i>Contactar Cliente</h5>
+      <div class="d-grid gap-2">
+        {# Gmail Compose URL — abre Gmail directamente en el navegador sin depender de cliente de correo local #}
+        {% set asunto = "Reserva #" ~ reserva.id ~ " - " ~ reserva.tour.nombre_es ~ " | Eco Natura Tours" %}
+        {% set cuerpo = "Estimado/a " ~ reserva.nombre_cliente ~ ",\n\nNos comunicamos con usted en relación a su reserva #" ~ reserva.id ~ ".\n\nQuedamos a su disposición.\n\nEco Natura Tours" %}
+        <a id="btn-correo"
+           href="https://mail.google.com/mail/?view=cm&to={{ reserva.correo|urlencode }}&su={{ asunto|urlencode }}&body={{ cuerpo|urlencode }}"
+           class="btn btn-outline-secondary rounded-3 small"
+           target="_blank" rel="noopener noreferrer">
+          <i class="bi bi-envelope me-2"></i>Enviar correo
+        </a>
+        {% if reserva.telefono %}
+        <a id="btn-whatsapp"
+           href="https://wa.me/{{ reserva.telefono|wa_numero }}"
+           class="btn btn-outline-success rounded-3 small" target="_blank" rel="noopener noreferrer">
+          <i class="bi bi-whatsapp me-2"></i>WhatsApp
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var correo   = "{{ reserva.correo }}";
+  var telefono = "{{ reserva.telefono or '' }}";
+  var mailto   = document.getElementById("btn-correo")?.getAttribute("href") || "";
+  var waHref   = document.getElementById("btn-whatsapp")?.getAttribute("href") || "(sin teléfono)";
+
+  console.log("[CONTACTO] Correo:   ", correo);
+  console.log("[CONTACTO] Teléfono: ", telefono);
+  console.log("[CONTACTO] mailto:   ", mailto);
+  console.log("[CONTACTO] wa.me:    ", waHref);
+})();
+</script>
+{% endblock %}

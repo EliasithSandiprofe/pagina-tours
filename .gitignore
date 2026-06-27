@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual env
+venv/
+env/
+.venv/
+ENV/
+
+# Flask / app
+instance/
+.env
+*.db
+*.sqlite3
+
+# Uploads (fotos reales – no subir al repo)
+static/uploads/*
+!static/uploads/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Migrations (mantener carpeta pero ignorar __pycache__ dentro)
+migrations/__pycache__/
+
+# Logs
+*.log

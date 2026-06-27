@@ -1,0 +1,129 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Gestión de Tours – Eco Natura Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-0">Tours</h3>
+    <p class="text-muted small mb-0">{{ tours|length }} tour(s) registrado(s)</p>
+  </div>
+  <a href="{{ url_for('admin.tour_crear') }}" class="btn btn-success rounded-3">
+    <i class="bi bi-plus-circle me-1"></i>Nuevo Tour
+  </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4">
+  <div class="card-body px-0 pb-0">
+    {% if tours %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-3" style="width:60px;">Img</th>
+            <th>Nombre</th>
+            <th>Precio ₡</th>
+            <th>Precio $</th>
+            <th>Cap.</th>
+            <th>Reservas</th>
+            <th>Estado</th>
+            <th class="text-end pe-3">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for tour in tours %}
+          <tr>
+            <td class="ps-3">
+              {% if tour.imagen_principal %}
+                <img src="{{ url_for('static', filename=tour.imagen_principal) }}"
+                     alt="" class="rounded-2" style="width:48px;height:36px;object-fit:cover;">
+              {% else %}
+                <div class="bg-light rounded-2 d-flex align-items-center justify-content-center"
+                     style="width:48px;height:36px;">
+                  <i class="bi bi-image text-muted"></i>
+                </div>
+              {% endif %}
+            </td>
+            <td>
+              <div class="fw-semibold small">{{ tour.nombre_es }}</div>
+              <div class="text-muted" style="font-size:.75rem;">{{ tour.nombre_en }}</div>
+            </td>
+            <td class="small">₡{{ '{:,.0f}'.format(tour.precio_colones) }}</td>
+            <td class="small">${{ '{:,.2f}'.format(tour.precio_dolares) }}</td>
+            <td class="small text-center">{{ tour.capacidad_maxima }}</td>
+            <td class="small text-center">{{ tour.reservas.count() }}</td>
+            <td>
+              {% if tour.estado %}
+                <span class="badge bg-success-subtle text-success rounded-pill px-2">Activo</span>
+              {% else %}
+                <span class="badge bg-secondary-subtle text-secondary rounded-pill px-2">Inactivo</span>
+              {% endif %}
+              {% if tour.destacado %}
+                <span class="badge bg-warning-subtle text-warning rounded-pill px-2 ms-1">⭐</span>
+              {% endif %}
+            </td>
+            <td class="text-end pe-3">
+              <div class="btn-group btn-group-sm">
+                <a href="{{ url_for('public.tour_detalle', tour_id=tour.id) }}"
+                   class="btn btn-outline-secondary rounded-start-3" target="_blank" title="Ver en sitio">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <a href="{{ url_for('admin.tour_editar', tour_id=tour.id) }}"
+                   class="btn btn-outline-primary" title="Editar">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <button type="button" class="btn btn-outline-danger rounded-end-3"
+                        onclick="confirmarEliminar({{ tour.id }}, '{{ tour.nombre_es }}')" title="Eliminar">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-compass fs-2"></i>
+      <p class="mt-2 small">No hay tours registrados.</p>
+      <a href="{{ url_for('admin.tour_crear') }}" class="btn btn-success btn-sm rounded-3">
+        Crear primer tour
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Modal eliminar -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-bold">Confirmar eliminación</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-muted small">
+        ¿Eliminar el tour <strong id="tourNombre"></strong>?
+        Si tiene reservas asociadas, será desactivado en su lugar.
+      </div>
+      <div class="modal-footer border-0">
+        <button class="btn btn-secondary btn-sm rounded-3" data-bs-dismiss="modal">Cancelar</button>
+        <form id="deleteForm" method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-danger btn-sm rounded-3" type="submit">Eliminar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function confirmarEliminar(id, nombre) {
+  document.getElementById('tourNombre').textContent = nombre;
+  document.getElementById('deleteForm').action = '/admin/tours/' + id + '/eliminar';
+  new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+</script>
+{% endblock %}

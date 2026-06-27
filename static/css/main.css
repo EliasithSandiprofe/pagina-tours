@@ -1,0 +1,210 @@
+/* ============================================================
+   Eco Natura Tours – main.css
+   ============================================================ */
+
+:root {
+  --green-dark:  #1a7a3c;
+  --green:       #2d8a4e;
+  --green-light: #4caf72;
+  --tan:         #f5f0e8;
+  --text-dark:   #1a2520;
+}
+
+/* ---------- Global ---------- */
+body {
+  font-family: 'Poppins', sans-serif;
+  color: var(--text-dark);
+  overflow-x: hidden;
+}
+h1, h2, h3, h4, h5 {
+  font-family: 'Playfair Display', serif;
+}
+.letter-spacing-2 { letter-spacing: .12em; }
+
+/* Utility: extra vertical padding */
+.py-6  { padding-top: 5rem;  padding-bottom: 5rem; }
+.py-7  { padding-top: 7rem;  padding-bottom: 7rem; }
+
+/* ---------- Navbar ---------- */
+#mainNav {
+  transition: background .35s, box-shadow .35s, padding .35s;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+#mainNav.scrolled {
+  background: #fff !important;
+  box-shadow: 0 2px 12px rgba(0,0,0,.08);
+  padding-top: .55rem;
+  padding-bottom: .55rem;
+}
+#mainNav .navbar-brand {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+}
+#mainNav .nav-link {
+  font-size: .88rem;
+  font-weight: 500;
+  letter-spacing: .04em;
+}
+
+/* ---------- Hero ---------- */
+.hero-section {
+  min-height: 100vh;
+  background: linear-gradient(160deg, rgba(10,40,20,.65) 0%, rgba(26,122,60,.45) 100%),
+              url('/static/img/hero-bg.jpg') center/cover no-repeat;
+  display: flex;
+  align-items: center;
+}
+.hero-stat {
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.25);
+  backdrop-filter: blur(6px);
+  border-radius: .75rem;
+  padding: 1rem 1.5rem;
+}
+
+/* ---------- Page header (inner pages) ---------- */
+.page-header-simple {
+  background: linear-gradient(135deg, var(--green-dark) 0%, var(--green) 100%);
+  padding: 5rem 0 3rem;
+}
+
+/* ---------- Flash container ---------- */
+.flash-container {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 9999;
+  max-width: 360px;
+}
+
+/* ---------- Tour cards ---------- */
+.tour-card {
+  border: none;
+  border-radius: 1rem;
+  overflow: hidden;
+  transition: transform .25s, box-shadow .25s;
+  cursor: pointer;
+}
+.tour-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 40px rgba(0,0,0,.13) !important;
+}
+.tour-card-img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  transition: transform .4s;
+}
+.tour-card:hover .tour-card-img {
+  transform: scale(1.04);
+}
+.tour-card-overlay {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: linear-gradient(transparent, rgba(0,0,0,.55));
+  padding: .75rem 1rem;
+  border-radius: 0;
+}
+
+/* ---------- Benefit cards ---------- */
+.benefit-card {
+  background: #fff;
+  border-radius: 1rem;
+  padding: 2rem 1.5rem;
+  box-shadow: 0 4px 18px rgba(0,0,0,.06);
+  transition: transform .25s;
+  text-align: center;
+}
+.benefit-card:hover { transform: translateY(-4px); }
+.benefit-icon {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--green), var(--green-light));
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 1.25rem;
+  font-size: 1.6rem; color: #fff;
+}
+
+/* ---------- Testimonials ---------- */
+.testimonial-card {
+  background: #fff;
+  border-radius: 1rem;
+  padding: 2rem;
+  box-shadow: 0 4px 18px rgba(0,0,0,.06);
+}
+.avatar-initials {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #fff;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+/* ---------- Gallery ---------- */
+.gallery-img {
+  width: 100%; height: 220px;
+  object-fit: cover;
+  border-radius: .75rem;
+  cursor: pointer;
+  transition: transform .3s, filter .3s;
+}
+.gallery-img:hover {
+  transform: scale(1.03);
+  filter: brightness(1.08);
+}
+
+/* ---------- Detail chips ---------- */
+.detail-chip {
+  display: inline-flex; align-items: center; gap: .4rem;
+  background: var(--tan);
+  border-radius: 2rem;
+  padding: .35rem .85rem;
+  font-size: .82rem;
+  font-weight: 500;
+}
+
+/* ---------- CTA section ---------- */
+.cta-section {
+  background: linear-gradient(135deg, var(--green-dark) 0%, var(--green) 100%);
+}
+
+/* ---------- WhatsApp float ---------- */
+.whatsapp-float {
+  position: fixed;
+  bottom: 1.75rem; right: 1.75rem;
+  width: 56px; height: 56px;
+  background: #25d366;
+  color: #fff !important;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.7rem;
+  box-shadow: 0 4px 16px rgba(37,211,102,.5);
+  z-index: 1040;
+  transition: transform .2s, box-shadow .2s;
+  text-decoration: none;
+}
+.whatsapp-float:hover {
+  transform: scale(1.12);
+  box-shadow: 0 6px 22px rgba(37,211,102,.6);
+}
+
+/* ---------- Footer ---------- */
+.footer-main {
+  background: #0d1f15;
+}
+.footer-main a:hover { color: var(--green-light) !important; }
+
+/* ---------- Pagination ---------- */
+.page-link { border-radius: .5rem !important; margin: 0 2px; }
+.page-item.active .page-link { background: var(--green); border-color: var(--green); }
+
+/* ---------- Responsive tweaks ---------- */
+@media (max-width: 768px) {
+  .hero-section { min-height: 85vh; }
+  .gallery-img { height: 160px; }
+  .tour-card-img { height: 180px; }
+}

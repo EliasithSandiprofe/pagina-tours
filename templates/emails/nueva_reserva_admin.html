@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><style>
+body{font-family:Arial,sans-serif;background:#f5f5f5;margin:0;padding:20px;}
+.container{max-width:580px;margin:auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);}
+.header{background:#1a7a3c;color:#fff;padding:30px;text-align:center;}
+.header h1{margin:0;font-size:22px;}
+.body{padding:30px;}
+.info-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:14px;}
+.info-row span:first-child{color:#666;}
+.info-row span:last-child{font-weight:600;}
+.badge{display:inline-block;background:#fff3cd;color:#856404;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;}
+.footer{background:#f8f9fa;padding:16px 30px;text-align:center;font-size:12px;color:#999;}
+.btn{display:inline-block;background:#1a7a3c;color:#fff;padding:12px 28px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:16px;}
+</style></head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🌿 Nueva Reserva Recibida</h1>
+    <p style="margin:8px 0 0;opacity:.85;font-size:14px;">Panel Administrativo – Eco Natura Tours</p>
+  </div>
+  <div class="body">
+    <p>Se ha recibido una nueva reserva. Aquí están los detalles:</p>
+    <div class="info-row"><span>Reserva #</span><span>{{ reserva.id }}</span></div>
+    <div class="info-row"><span>Tour</span><span>{{ reserva.tour.nombre_es }}</span></div>
+    <div class="info-row"><span>Cliente</span><span>{{ reserva.nombre_cliente }}</span></div>
+    <div class="info-row"><span>Correo</span><span>{{ reserva.correo }}</span></div>
+    <div class="info-row"><span>Teléfono</span><span>{{ reserva.telefono or '—' }}</span></div>
+    <div class="info-row"><span>País</span><span>{{ reserva.pais or '—' }}</span></div>
+    <div class="info-row"><span>Fecha del Tour</span><span>{{ reserva.fecha_tour.strftime('%d/%m/%Y') }}</span></div>
+    <div class="info-row"><span>Horario</span><span>{{ reserva.horario_tour }}</span></div>
+    <div class="info-row"><span>Personas</span><span>{{ reserva.cantidad_personas }}</span></div>
+    {% if reserva.comentarios %}
+    <div class="info-row"><span>Comentarios</span><span>{{ reserva.comentarios }}</span></div>
+    {% endif %}
+    <div class="info-row"><span>Estado</span><span><span class="badge">Pendiente</span></span></div>
+    <p style="margin-top:20px;font-size:13px;color:#666;">Accede al panel para confirmar o gestionar esta reserva.</p>
+  </div>
+  <div class="footer">Eco Natura Tours · Quepos, Costa Rica · info@econatura.cr</div>
+</div>
+</body></html>
